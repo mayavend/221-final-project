@@ -1,10 +1,67 @@
 @import "tailwindcss";
 
 @theme inline {
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: "SF Pro Display", "SF Pro Text", "Segoe UI", "Helvetica Neue",
+    Helvetica, Arial, sans-serif;
+  --font-mono: "SFMono-Regular", "SF Mono", "Menlo", "Consolas", monospace;
+}
+
+html {
+  background:
+    radial-gradient(circle at top, rgba(191, 219, 254, 0.55), transparent 38%),
+    linear-gradient(180deg, #f8fbff 0%, #f2f7fd 100%);
 }
 
 body {
-  font-family: var(--font-geist-sans), sans-serif;
+  font-family: var(--font-sans), sans-serif;
+  background:
+    radial-gradient(circle at top, rgba(191, 219, 254, 0.55), transparent 38%),
+    linear-gradient(180deg, #f8fbff 0%, #f2f7fd 100%);
+  color: #0f172a;
+}
+
+::selection {
+  background: rgba(96, 165, 250, 0.28);
+}
+
+.app-shell {
+  position: relative;
+}
+
+.app-shell::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 15% 15%, rgba(147, 197, 253, 0.14), transparent 24%),
+    radial-gradient(circle at 85% 10%, rgba(186, 230, 253, 0.18), transparent 22%);
+}
+
+.brand-wordmark {
+  letter-spacing: -0.06em;
+}
+
+.brand-beat {
+  color: #0284c7;
+  text-shadow: 0 8px 30px rgba(14, 165, 233, 0.22);
+}
+
+.text-balance {
+  text-wrap: balance;
+}
+
+@media print {
+  html,
+  body {
+    background: white !important;
+  }
+
+  .app-shell::before {
+    display: none;
+  }
+
+  .report-print-root {
+    max-width: 100%;
+  }
 }

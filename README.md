@@ -10,8 +10,12 @@ A diabetes tracking app for logging daily health context, reviewing glucose tren
 - Glucose trends chart
 - Provider summary report
 - Analytics and rule-based insights
+- Edit and delete saved entries
+- Glucose Q&A grounded in saved entries
+- Branded home page and responsive navigation
+- Timestamp-aware trends and printable/copyable reports
 
-Later features such as entry editing/deletion, Q&A, and Support Now are reserved for future batches.
+Support features are reserved for a future batch.
 
 ## Run locally
 
