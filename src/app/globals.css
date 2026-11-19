@@ -42,11 +42,6 @@ body {
   letter-spacing: -0.06em;
 }
 
-.brand-beat {
-  color: #0284c7;
-  text-shadow: 0 8px 30px rgba(14, 165, 233, 0.22);
-}
-
 .text-balance {
   text-wrap: balance;
 }

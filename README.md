@@ -15,7 +15,12 @@ A diabetes tracking app for logging daily health context, reviewing glucose tren
 - Branded home page and responsive navigation
 - Timestamp-aware trends and printable/copyable reports
 
-Support features are reserved for a future batch.
+- Support Now with quick glucose logging
+- Guided breathing, feelings selection, and private reflection notes
+- Optional inclusion of support notes in reports
+- Expanded entry history with Show More / Show Less
+
+The app is named Diabetes Tracker throughout its interface and reports.
 
 ## Run locally
 
