@@ -112,7 +112,7 @@ export default function LandingPage() {
               </div>
               <div className="rounded-[28px] border border-white/90 bg-white/88 p-6 shadow-[0_18px_40px_rgba(148,163,184,0.14)]">
                 <p className="text-sm font-semibold uppercase tracking-[0.18em] text-sky-700/70">
-                  Beat Through Awareness
+                  Build Awareness Daily
                 </p>
                 <p className="mt-3 text-lg leading-7 text-slate-600">
                   Diabetes Tracker is
