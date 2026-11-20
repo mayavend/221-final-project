@@ -1,4 +1,4 @@
-import { calculateStats, explainGlucose, PipelineError, publicError, validateInput } from "@/lib/server/glucose-ai";
+import { runGlucosePipeline, PipelineError, publicError, validateInput } from "@/lib/server/glucose-ai";
 
 export const runtime = "nodejs";
 const MAX_BODY = 512_000;
@@ -8,7 +8,7 @@ let inFlight = false;
 
 export async function POST(request: Request) {
   try {
-    // This prototype endpoint is local-only until authentication and durable limits are added.
+    // keep the prototype local until authentication and durable limits are added
     if (!["localhost", "127.0.0.1", "[::1]"].includes(new URL(request.url).hostname)) {
       throw new PipelineError("local_only", "AI requests are enabled only on localhost for now.", 403);
     }
@@ -34,8 +34,7 @@ export async function POST(request: Request) {
     requests += 1;
     inFlight = true;
     try {
-      const statistics = await calculateStats(input.entries);
-      return Response.json({ answer: await explainGlucose(input.question, statistics) }, { headers: { "Cache-Control": "no-store" } });
+      return Response.json(await runGlucosePipeline(input), { headers: { "Cache-Control": "no-store" } });
     } finally { inFlight = false; }
   } catch (error) {
     const safe = publicError(error);

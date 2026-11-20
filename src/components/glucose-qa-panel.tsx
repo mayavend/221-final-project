@@ -51,8 +51,8 @@ export function GlucoseQAPanel({ className = "" }: GlucoseQAPanelProps) {
       const response = await fetch("/api/glucose-qa", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ question: trimmedQuestion, entries }),
-        signal: AbortSignal.timeout(30000),
+        body: JSON.stringify({ question: trimmedQuestion, entries, timezone: Intl.DateTimeFormat().resolvedOptions().timeZone }),
+        signal: AbortSignal.timeout(55000),
       });
       const result = await response.json();
       answer = response.ok ? result.answer : result.error?.message || "The AI service is unavailable.";
