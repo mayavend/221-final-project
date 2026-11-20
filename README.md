@@ -37,3 +37,40 @@ Open http://localhost:3000. Entries are stored in the current browser.
 npm run lint
 npm run build
 ```
+
+## AI question pipeline
+
+The existing chat sends questions to `/api/glucose-qa`. A server-side Python
+script calculates glucose statistics; OpenAI explains those statistics in plain
+language. The model does not calculate the metrics. Meal, medication, and
+reflection notes are not sent to OpenAI; the question and summary statistics are.
+Questions needing those notes receive an explanation of the missing context.
+
+1. Paste your key after `OPENAI_API_KEY=` in the local `.env` file.
+2. Restart `npm run dev` after changing environment variables.
+3. Ask a question using the existing Glucose Q&A panel.
+
+`.env` is ignored by Git. `.env.example` contains placeholders only.
+`OPENAI_MODEL` defaults to `gpt-6-luna`, with reasoning disabled, a 400-token
+output cap, no automatic retries, and a 20-second API timeout. Calls happen only
+when a question is submitted, with no chat history sent. Model availability
+depends on the API project's permissions.
+
+Python 3 is required on the Next.js server (`PYTHON_BIN=python3` by default).
+The Python script uses only the standard library. Hosting must support Python
+and Node child processes and include `scripts/glucose_stats.py` in deployment.
+The AI route currently allows localhost only; add authentication and durable
+usage limits before enabling a publicly hosted endpoint. The five-requests-per-
+minute process limit is a local guard, not an account spending cap.
+
+Run offline integration checks without loading a key or making API requests:
+
+```sh
+node scripts/test-ai.cjs
+npm run lint
+npm run build
+```
+
+Missing/invalid keys, exhausted credits, rate limits, unavailable models,
+timeouts, calculation errors, and incomplete responses produce chat error
+messages. Errors never return API keys or raw provider details to the browser.

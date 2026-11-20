@@ -1,7 +1,6 @@
 "use client";
 
 import { FormEvent, useState } from "react";
-import { answerGlucoseQuestion } from "@/lib/glucose-qa";
 import { useClientEntries } from "@/lib/use-client-entries";
 
 type ChatMessage = {
@@ -24,6 +23,7 @@ type GlucoseQAPanelProps = {
 export function GlucoseQAPanel({ className = "" }: GlucoseQAPanelProps) {
   const { entries, isClientReady } = useClientEntries();
   const [question, setQuestion] = useState("");
+  const [isAsking, setIsAsking] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       id: "assistant-welcome",
@@ -32,11 +32,10 @@ export function GlucoseQAPanel({ className = "" }: GlucoseQAPanelProps) {
     },
   ]);
 
-  function submitQuestion(nextQuestion: string) {
+  async function submitQuestion(nextQuestion: string) {
     const trimmedQuestion = nextQuestion.trim();
-    if (!trimmedQuestion || !isClientReady) return;
-
-    const response = answerGlucoseQuestion(trimmedQuestion, entries);
+    if (!trimmedQuestion || !isClientReady || isAsking) return;
+    setIsAsking(true);
 
     setMessages((current) => [
       ...current,
@@ -45,13 +44,24 @@ export function GlucoseQAPanel({ className = "" }: GlucoseQAPanelProps) {
         role: "user",
         text: trimmedQuestion,
       },
-      {
-        id: crypto.randomUUID(),
-        role: "assistant",
-        text: response,
-      },
     ]);
     setQuestion("");
+    let answer: string;
+    try {
+      const response = await fetch("/api/glucose-qa", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ question: trimmedQuestion, entries }),
+        signal: AbortSignal.timeout(30000),
+      });
+      const result = await response.json();
+      answer = response.ok ? result.answer : result.error?.message || "The AI service is unavailable.";
+    } catch {
+      answer = "Could not reach the AI service. Please try again later.";
+    } finally {
+      setIsAsking(false);
+    }
+    setMessages((current) => [...current, { id: crypto.randomUUID(), role: "assistant", text: answer }]);
   }
 
   function handleQuestionSubmit(event: FormEvent<HTMLFormElement>) {
@@ -77,7 +87,7 @@ export function GlucoseQAPanel({ className = "" }: GlucoseQAPanelProps) {
             key={suggestion}
             type="button"
             onClick={() => submitQuestion(suggestion)}
-            disabled={!isClientReady}
+            disabled={!isClientReady || isAsking}
             className="rounded-full border border-sky-100 bg-sky-50/80 px-4 py-2 text-sm font-medium text-sky-800 transition-colors duration-200 hover:bg-sky-100 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {suggestion}
@@ -110,10 +120,10 @@ export function GlucoseQAPanel({ className = "" }: GlucoseQAPanelProps) {
         />
         <button
           type="submit"
-          disabled={!isClientReady || question.trim().length === 0}
+          disabled={!isClientReady || isAsking || question.trim().length === 0}
           className="rounded-full bg-sky-500 px-5 py-3 text-sm font-semibold text-white shadow-[0_18px_36px_rgba(14,165,233,0.24)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-sky-600 disabled:cursor-not-allowed disabled:opacity-60"
         >
-          Ask
+          {isAsking ? "Thinking..." : "Ask"}
         </button>
       </form>
     </section>
