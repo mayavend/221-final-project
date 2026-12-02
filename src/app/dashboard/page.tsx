@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
+import { useDexcom } from "@/components/dexcom-provider";
 import { useRouter } from "next/navigation";
 import { GlucoseQAPanel } from "@/components/glucose-qa-panel";
 import { PageHeader } from "@/components/page-header";
@@ -15,6 +17,7 @@ export default function DashboardPage() {
   const router = useRouter();
   const { deleteEntry, entries, isClientReady, startEditingEntry } =
     useClientEntries();
+  const { readings } = useDexcom();
   const analytics = computeGlucoseAnalytics(entries);
   const [tableMessage, setTableMessage] = useState("");
   const [showAllEntries, setShowAllEntries] = useState(false);
@@ -46,10 +49,17 @@ export default function DashboardPage() {
     <div className="pb-10">
       <PageHeader
         eyebrow="Dashboard"
-        title="Your glucose story at a glance"
-        subtitle="A calm, clear view of today’s patterns, recent trends, and the entries that are shaping them."
+        title="Glucose dashboard"
+        subtitle="Review readings and daily logs, or ask a question about your glucose history."
       />
 
+      <div className="mb-6 flex flex-wrap items-center gap-3">
+        <Link href="/import-glucose" className="rounded-full bg-sky-600 px-5 py-2.5 font-semibold text-white hover:bg-sky-700">Import Dexcom CSV</Link>
+        <Link href="/cgm" className="rounded-full border border-sky-200 bg-white px-5 py-2.5 font-semibold text-sky-800 hover:bg-sky-50">
+          {readings.length ? `View ${readings.length.toLocaleString()} sensor readings` : "Sensor history"}
+        </Link>
+      </div>
+      <h2 className="mb-3 text-xl font-semibold text-slate-900">Manual glucose readings</h2>
       <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-4">
         <SummaryCard
           label="Average Glucose"

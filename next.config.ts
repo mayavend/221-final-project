@@ -1,9 +1,5 @@
 import type { NextConfig } from "next";
 
-const nextConfig: NextConfig = {
-  outputFileTracingIncludes: {
-    "/api/glucose-qa": ["./scripts/glucose_stats.py"],
-  },
-};
+const nextConfig: NextConfig = {};
 
 export default nextConfig;

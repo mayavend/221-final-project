@@ -7,6 +7,7 @@ const navItems = [
   { href: "/", label: "Home" },
   { href: "/dashboard", label: "Dashboard" },
   { href: "/log-entry", label: "Log Entry" },
+  { href: "/cgm", label: "Sensor History" },
   { href: "/trends", label: "Trends" },
   { href: "/report", label: "Report" },
   { href: "/support-now", label: "Support Now" },
@@ -39,9 +40,6 @@ export function AppNav() {
             <div>
               <p className="brand-wordmark text-xl font-semibold text-slate-900">
                 Diabetes Tracker
-              </p>
-              <p className="text-xs font-medium uppercase tracking-[0.22em] text-sky-700/80">
-                Personal Glucose Companion
               </p>
             </div>
           </Link>

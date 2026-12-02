@@ -64,6 +64,7 @@ export default function LogEntryPage() {
     useClientEntries();
   const [form, setForm] = useState<FormState>(initialFormState);
   const [successMessage, setSuccessMessage] = useState("");
+  const [formError, setFormError] = useState("");
   const [isClientReady, setIsClientReady] = useState(false);
 
   useEffect(() => {
@@ -84,6 +85,12 @@ export default function LogEntryPage() {
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    setSuccessMessage("");
+    setFormError("");
+    if (!form.glucose && !form.mealNote.trim() && !form.exerciseNote.trim() && !form.sleepHours && !form.medication.trim() && !form.notes.trim()) {
+      setFormError("Add a glucose reading, meal, exercise, or another detail before saving.");
+      return;
+    }
 
     const entry: Entry = {
       id: editingEntry?.id ?? crypto.randomUUID(),
@@ -100,13 +107,18 @@ export default function LogEntryPage() {
       notes: form.notes.trim(),
     };
 
-    if (editingEntry) {
-      updateEntry(entry);
-      setSuccessMessage("Entry updated successfully.");
-      router.push("/dashboard");
-    } else {
-      addEntry(entry);
-      setSuccessMessage("Entry saved successfully.");
+    try {
+      if (editingEntry) {
+        updateEntry(entry);
+        setSuccessMessage("Entry updated successfully.");
+        router.push("/dashboard");
+      } else {
+        addEntry(entry);
+        setSuccessMessage("Entry saved successfully.");
+      }
+    } catch {
+      setFormError("This browser could not save your entry. Check that site storage is available.");
+      return;
     }
 
     setForm({
@@ -123,6 +135,7 @@ export default function LogEntryPage() {
       timestamp: getCurrentTimestampInputValue(),
     });
     setSuccessMessage("");
+    setFormError("");
   }
 
   return (
@@ -197,6 +210,9 @@ export default function LogEntryPage() {
               <span className="font-medium text-slate-700">Glucose (mg/dL)</span>
               <input
                 type="number"
+                min="1"
+                max="2000"
+                step="any"
                 placeholder="e.g. 108"
                 value={form.glucose}
                 onChange={(event) => {
@@ -211,7 +227,9 @@ export default function LogEntryPage() {
               <span className="font-medium text-slate-700">Sleep Hours</span>
               <input
                 type="number"
-                step="0.5"
+                min="0"
+                max="24"
+                step="any"
                 placeholder="e.g. 7.5"
                 value={form.sleepHours}
                 onChange={(event) => {
@@ -244,7 +262,7 @@ export default function LogEntryPage() {
             <span className="font-medium text-slate-700">Exercise Note</span>
             <input
               type="text"
-              placeholder="Any activity today?"
+              placeholder="e.g. Walked 30 minutes, or rest day"
               value={form.exerciseNote}
               onChange={(event) => {
                 setSuccessMessage("");
@@ -282,6 +300,7 @@ export default function LogEntryPage() {
             />
           </label>
 
+          {formError && <p role="alert" className="mt-4 text-sm text-rose-800">{formError}</p>}
           {successMessage ? (
             <p className="rounded-2xl border border-emerald-100 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
               {successMessage}
